@@ -83,6 +83,10 @@ package("libsdl3")
         if package:is_plat("linux", "bsd", "cross") and package:config("x11") then
             local deplibs = {"libx11", "libxcb", "libxext", "libxcursor", "libxfixes", "libxi", "libxrandr", "libxrender", "libxss"}
             local depconfig = package:config("x11_shared") and {private = true, configs = {shared = true}} or nil
+            if package:is_plat("linux") and package:config("x11_shared") then
+                -- These extensions already pull in shared X11, XCB, Xext, Xfixes and Xrender.
+                deplibs = {"libxcursor", "libxi", "libxrandr", "libxss"}
+            end
             for _, lib in ipairs(deplibs) do
                 package:add("deps", lib, depconfig)
             end
